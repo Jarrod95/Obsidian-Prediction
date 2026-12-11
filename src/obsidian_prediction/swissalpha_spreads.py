@@ -792,13 +792,21 @@ def main(argv=None):
             loop_start = time.monotonic()
             try:
                 bot.scan()
-                if time.monotonic() >= next_settle:
+            except (httpx.HTTPError, ValueError, RuntimeError) as exc:
+                # A source outage does not suppress independent settlement and
+                # durable error alert delivery. Scans mark themselves degraded.
+                print('SwissAlpha scan degraded:', type(exc).__name__, flush=True)
+            if time.monotonic() >= next_settle:
+                try:
                     bot.reconcile()
-                    next_settle = time.monotonic() + cfg['settlement_poll_seconds']
+                except (httpx.HTTPError, ValueError, RuntimeError) as exc:
+                    bot.alert('reconcile:' + type(exc).__name__,
+                              'SwissAlpha settlement scan degraded: ' + type(exc).__name__)
+                next_settle = time.monotonic() + cfg['settlement_poll_seconds']
+            try:
                 bot.deliver()
             except (httpx.HTTPError, ValueError, RuntimeError) as exc:
-                # Errors are journalled by scan, do not silently declare health.
-                print('SwissAlpha degraded:', type(exc).__name__, flush=True)
+                print('SwissAlpha Telegram send deferred:', type(exc).__name__, flush=True)
             time.sleep(max(0.2, cfg['poll_seconds'] - (time.monotonic()-loop_start)))
     except KeyboardInterrupt:
         heartbeat(state='STOPPED')
