@@ -62,5 +62,20 @@
       "BONEREAPER_FX_AT",
       "BONEREAPER_SOURCE_VERIFIED"
     ]
+  },
+  {
+    "id": "polymarket_swissalpha_spreads",
+    "kind": "bot",
+    "enabled": false,
+    "module": "obsidian_prediction.swissalpha_spreads",
+    "mode": "paper",
+    "args": [
+      "run",
+      "--mode",
+      "paper",
+      "--config",
+      "config/local/swissalpha_spreads.json"
+    ],
+    "requires_env": []
   }
 ]
