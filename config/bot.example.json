@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "bot_id": "polymarket_swissalpha_spreads",
+  "mode": "paper",
+  "source_wallet": "0x204f72f35326db932158cba6adff0b9a1da95e14",
+  "initial_balance_aud": "5000",
+  "rules_sha256": "832e8c26143f2e66fa0ffed636e861c5179b4c808ee310fdac232206e091482d",
+  "rules_file": "config/swissalpha_spreads.rules.json",
+  "db_path": "runtime/swissalpha_spreads.sqlite3",
+  "reference_dir": "research/references/swissalpha_spreads_20261211",
+  "report_dir": "runtime/reports/swissalpha_spreads",
+  "fx_provider": "existing_free_FXProvider",
+  "collateral_usd_parity_assumption": true,
+  "poll_seconds": 5,
+  "overlap_seconds": 120,
+  "max_signal_age_seconds": 120,
+  "max_book_age_seconds": 3,
+  "settlement_poll_seconds": 60
+}

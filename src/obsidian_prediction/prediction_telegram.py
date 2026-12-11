@@ -136,6 +136,17 @@ def safe(value, limit=100):
 def render(command, args, bots, db, db_path, now=None):
     """Pure read model, deliberately never opens an execution client."""
     command = command.lower()
+    # The SwissAlpha worker owns a dedicated journal; never report parity balances
+    # for its canonical bot ID. Reuse this allowlisted poller, no new poller.
+    if command in ('health', 'status', 'account', 'positions', 'trades', 'pnl',
+                   'signals', 'rejections', 'settlements', 'comparison'):
+        if args and args[0] == 'polymarket_swissalpha_spreads':
+            if args[0] not in bots:
+                return 'Unknown bot name. Use /bots.'
+            from .swissalpha_reporting import report
+            return report(command, args[1:], db_path)
+        if command == 'comparison':
+            return 'Usage: /comparison polymarket_swissalpha_spreads'
     if command in ("start", "help"):
         return ("OBSIDIAN PREDICTION / READ-ONLY\n"
                 "/status /bots /health [bot] /db /account [bot]\n"
@@ -143,6 +154,7 @@ def render(command, args, bots, db, db_path, now=None):
                 "/pnl [bot] /today /yesterday /week /month\n"
                 "/settlements [count] /unsettled /leaderboard [paper|live|all] [today|week|month|all]\n"
                 "/signals [bot] [count] /rejections [bot] /version\n"
+                "/comparison polymarket_swissalpha_spreads\n"
                 "All bot selectors are canonical names. No process controls or execution.")
     if command == "bots":
         if not bots:
@@ -332,7 +344,7 @@ def main():
                         bots=bots, db_path=root / "runtime" / "parity_paper.sqlite3")
     commands = ("start help status bots health db account positions position trades pnl "
                 "today yesterday week month settlements unsettled leaderboard signals "
-                "rejections version")
+                "rejections version comparison")
     for command in commands.split():
         app.add_handler(CommandHandler(command, reply))
     app.run_polling(drop_pending_updates=True)
